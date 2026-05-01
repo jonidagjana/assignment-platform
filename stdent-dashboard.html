@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Dashboard</title>
+
+<style>
+/* ===== RESET ===== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: Arial;
+}
+
+/* ===== LAYOUT ===== */
+.app {
+  display: flex;
+  height: 100vh;
+}
+
+/* ===== SIDEBAR ===== */
+.sidebar {
+  width: 240px;
+  background: #111827;
+  color: white;
+  padding: 20px;
+}
+
+.sidebar h2 {
+  margin-bottom: 20px;
+}
+
+.sidebar button {
+  width: 100%;
+  padding: 10px;
+  margin: 8px 0;
+  background: #1f2937;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.sidebar button:hover {
+  background: #374151;
+}
+
+/* ===== MAIN ===== */
+.main {
+  flex: 1;
+  background: #f3f4f6;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ===== TOPBAR ===== */
+.topbar {
+  background: white;
+  padding: 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.topbar input {
+  padding: 8px;
+  width: 250px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+}
+
+/* ===== CONTENT ===== */
+.content {
+  padding: 20px;
+  overflow-y: auto;
+}
+
+/* ===== CARD ===== */
+.card {
+  background: white;
+  padding: 15px;
+  margin-bottom: 12px;
+  border-radius: 10px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+}
+
+/* ===== STATUS ===== */
+.status {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 5px;
+  font-size: 12px;
+}
+
+.open {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.closed {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+/* ===== BUTTON ===== */
+.card button {
+  margin-top: 10px;
+  padding: 8px 12px;
+  border: none;
+  background: #4f46e5;
+  color: white;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.card button:hover {
+  background: #4338ca;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <h2>📚 Student</h2>
+
+    <button onclick="showAssignments()">📌 Assignments</button>
+    <button onclick="showMySubmissions()">📤 Submissions</button>
+    <button onclick="logout()">🚪 Logout</button>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <div class="topbar">
+      <h3>Student Dashboard 👋</h3>
+      <input type="text" placeholder="Search..." onkeyup="searchAssignments()" id="search">
+    </div>
+
+    <div class="content" id="content"></div>
+
+  </div>
+
+</div>
+
+<script>
+/* ===== DATA ===== */
+let assignments = JSON.parse(localStorage.getItem("assignments")) || [];
+
+/* ===== SHOW ASSIGNMENTS ===== */
+function showAssignments() {
+  let html = "";
+
+  assignments.forEach((a, i) => {
+
+    let isOpen = new Date(a.deadline) > new Date();
+    let status = isOpen ? "open" : "closed";
+    let text = isOpen ? "Open" : "Closed";
+
+    html += `
+      <div class="card">
+        <h3>${a.title || "No Title"}</h3>
+        <p>${a.description || ""}</p>
+
+        <p>📅 Deadline: ${a.deadline || "No deadline"}</p>
+
+        <span class="status ${status}">${text}</span>
+
+        <br>
+
+        <button onclick="submitAssignment(${i})">Submit</button>
+      </div>
+    `;
+  });
+
+  document.getElementById("content").innerHTML = html;
+}
+
+/* ===== SUBMIT ===== */
+function submitAssignment(index) {
+  let file = prompt("Enter file name (PDF/DOC simulation):");
+
+  let submissions = JSON.parse(localStorage.getItem("submissions")) || [];
+
+  submissions.push({
+    title: assignments[index].title,
+    file: file,
+    date: new Date().toLocaleDateString(),
+    grade: null
+  });
+
+  localStorage.setItem("submissions", JSON.stringify(submissions));
+
+  alert("Submitted successfully ✅");
+}
+
+/* ===== MY SUBMISSIONS ===== */
+function showMySubmissions() {
+  let submissions = JSON.parse(localStorage.getItem("submissions")) || [];
+
+  let html = "<h2>My Submissions</h2>";
+
+  submissions.forEach(s => {
+    html += `
+      <div class="card">
+        <h3>${s.title}</h3>
+        <p>📁 File: ${s.file}</p>
+        <p>📅 Date: ${s.date}</p>
+        <p>⭐ Grade: ${s.grade || "Not graded"}</p>
+      </div>
+    `;
+  });
+
+  document.getElementById("content").innerHTML = html;
+}
+
+/* ===== SEARCH ===== */
+function searchAssignments() {
+  let value = document.getElementById("search").value.toLowerCase();
+
+  let filtered = assignments.filter(a =>
+    (a.title || "").toLowerCase().includes(value)
+  );
+
+  let html = "";
+
+  filtered.forEach((a, i) => {
+    html += `
+      <div class="card">
+        <h3>${a.title}</h3>
+        <p>${a.description}</p>
+      </div>
+    `;
+  });
+
+  document.getElementById("content").innerHTML = html;
+}
+
+/* ===== LOGOUT ===== */
+function logout() {
+  localStorage.clear();
+  window.location.href = "index.html";
+}
+
+/* ===== DEFAULT LOAD ===== */
+showAssignments();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login</title>
+
+<style>
+* {
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Arial;
+}
+
+body {
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:linear-gradient(135deg,#4f46e5,#6366f1);
+}
+
+.card {
+  background:white;
+  padding:40px;
+  border-radius:12px;
+  width:320px;
+  text-align:center;
+  box-shadow:0 20px 40px rgba(0,0,0,0.2);
+}
+
+h2 {
+  margin-bottom:10px;
+}
+
+p {
+  color:gray;
+  font-size:14px;
+  margin-bottom:20px;
+}
+
+input, select {
+  width:100%;
+  padding:10px;
+  margin:10px 0;
+  border:1px solid #ddd;
+  border-radius:6px;
+}
+
+button {
+  width:100%;
+  padding:10px;
+  background:#4f46e5;
+  color:white;
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+}
+
+button:hover {
+  background:#4338ca;
+}
+
+a {
+  display:block;
+  margin-top:10px;
+  font-size:14px;
+  color:#4f46e5;
+  text-decoration:none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+  <h2>Login</h2>
+  <p>Welcome back 👋</p>
+
+  <input type="email" id="email" placeholder="Email">
+  <input type="password" id="password" placeholder="Password">
+
+  <select id="role">
+    <option value="student">Student</option>
+    <option value="professor">Professor</option>
+  </select>
+
+  <button onclick="login()">Login</button>
+
+  <a href="register.html">Create account</a>
+
+</div>
+
+<script>
+function login() {
+  const email = document.getElementById("email").value;
+  const role = document.getElementById("role").value;
+
+  let user = JSON.parse(localStorage.getItem("user"));
+
+  if(user && user.email === email && user.role === role){
+    localStorage.setItem("loggedIn", true);
+    alert("Login successful ✅");
+
+    window.location.href = "dashboard-student.html";
+  } else {
+    alert("Invalid credentials ❌");
+  }
+}
+</script>
+
+</body>
+</html>

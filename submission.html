@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Submissions</title>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Arial;
+}
+
+body{
+  display:flex;
+  height:100vh;
+  background:#f3f4f6;
+}
+
+/* SIDEBAR */
+.sidebar{
+  width:240px;
+  background:#111827;
+  color:white;
+  padding:20px;
+}
+
+.sidebar h2{
+  margin-bottom:20px;
+}
+
+.sidebar button{
+  width:100%;
+  padding:10px;
+  margin:8px 0;
+  background:#1f2937;
+  border:none;
+  color:white;
+  border-radius:6px;
+  cursor:pointer;
+}
+
+.sidebar button:hover{
+  background:#374151;
+}
+
+/* MAIN */
+.main{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+}
+
+/* TOPBAR */
+.topbar{
+  background:white;
+  padding:15px;
+  display:flex;
+  justify-content:space-between;
+  border-bottom:1px solid #e5e7eb;
+}
+
+.topbar input{
+  padding:8px;
+  width:250px;
+  border:1px solid #ddd;
+  border-radius:6px;
+}
+
+/* CONTENT */
+.content{
+  padding:20px;
+  overflow:auto;
+}
+
+/* CARD */
+.card{
+  background:white;
+  padding:15px;
+  margin-bottom:12px;
+  border-radius:10px;
+  box-shadow:0 5px 15px rgba(0,0,0,0.05);
+}
+
+/* BUTTONS */
+.btn{
+  padding:8px 10px;
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+  margin-top:8px;
+}
+
+.grade-btn{
+  background:#4f46e5;
+  color:white;
+}
+
+.grade-btn:hover{
+  background:#4338ca;
+}
+
+.badge{
+  padding:4px 8px;
+  border-radius:5px;
+  font-size:12px;
+  display:inline-block;
+  margin-top:5px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <h2>📥 Submissions</h2>
+
+  <button onclick="loadSubmissions()">🔄 Refresh</button>
+  <button onclick="logout()">🚪 Logout</button>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <div class="topbar">
+    <h3>Student Submissions</h3>
+    <input type="text" id="search" placeholder="Search..." onkeyup="search()">
+  </div>
+
+  <div class="content" id="content"></div>
+
+</div>
+
+<script>
+
+let submissions = JSON.parse(localStorage.getItem("submissions")) || [];
+let currentIndex = null;
+
+/* LOAD */
+function loadSubmissions(){
+
+  let html = "";
+
+  submissions.forEach((s,i)=>{
+
+    html += `
+      <div class="card">
+        <h3>${s.title}</h3>
+        <p>📁 File: ${s.file}</p>
+        <p>📅 Date: ${s.date}</p>
+
+        <p>⭐ Grade: ${s.grade || "Not graded"}</p>
+
+        <button class="btn grade-btn" onclick="openGrade(${i})">
+          Grade
+        </button>
+      </div>
+    `;
+  });
+
+  document.getElementById("content").innerHTML = html;
+}
+
+/* SEARCH */
+function search(){
+  let val = document.getElementById("search").value.toLowerCase();
+
+  let filtered = submissions.filter(s =>
+    s.title.toLowerCase().includes(val)
+  );
+
+  let html = "";
+
+  filtered.forEach((s,i)=>{
+    html += `
+      <div class="card">
+        <h3>${s.title}</h3>
+        <p>${s.file}</p>
+      </div>
+    `;
+  });
+
+  document.getElementById("content").innerHTML = html;
+}
+
+/* OPEN GRADE (simple prompt version) */
+function openGrade(i){
+
+  let grade = prompt("Enter grade (0-10):");
+  let comment = prompt("Comment:");
+
+  submissions[i].grade = grade + "/10 - " + comment;
+
+  localStorage.setItem("submissions", JSON.stringify(submissions));
+
+  loadSubmissions();
+}
+
+/* LOGOUT */
+function logout(){
+  localStorage.clear();
+  window.location.href="index.html";
+}
+
+/* INIT */
+loadSubmissions();
+
+</script>
+
+</body>
+</html>

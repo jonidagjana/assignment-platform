@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Professor Dashboard</title>
+
+<style>
+* {
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Arial;
+}
+
+body {
+  display:flex;
+  height:100vh;
+  background:#f3f4f6;
+}
+
+/* SIDEBAR */
+.sidebar {
+  width:240px;
+  background:#111827;
+  color:white;
+  padding:20px;
+}
+
+.sidebar h2 {
+  margin-bottom:20px;
+}
+
+.sidebar button {
+  width:100%;
+  padding:10px;
+  margin:8px 0;
+  background:#1f2937;
+  border:none;
+  color:white;
+  border-radius:6px;
+  cursor:pointer;
+}
+
+.sidebar button:hover {
+  background:#374151;
+}
+
+/* MAIN */
+.main {
+  flex:1;
+  display:flex;
+  flex-direction:column;
+}
+
+/* TOPBAR */
+.topbar {
+  background:white;
+  padding:15px;
+  display:flex;
+  justify-content:space-between;
+  border-bottom:1px solid #e5e7eb;
+}
+
+.topbar input {
+  padding:8px;
+  width:250px;
+  border:1px solid #ddd;
+  border-radius:6px;
+}
+
+/* CONTENT */
+.content {
+  padding:20px;
+  overflow:auto;
+}
+
+/* CARD */
+.card {
+  background:white;
+  padding:15px;
+  margin-bottom:12px;
+  border-radius:10px;
+  box-shadow:0 5px 15px rgba(0,0,0,0.05);
+}
+
+/* BUTTONS */
+.btn {
+  padding:8px 10px;
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+  margin-top:8px;
+}
+
+.grade-btn {
+  background:#4f46e5;
+  color:white;
+}
+
+.grade-btn:hover {
+  background:#4338ca;
+}
+
+.download {
+  background:#10b981;
+  color:white;
+}
+
+.download:hover {
+  background:#059669;
+}
+
+.badge {
+  padding:4px 8px;
+  border-radius:5px;
+  font-size:12px;
+}
+
+.open {
+  background:#dcfce7;
+  color:#166534;
+}
+
+.closed {
+  background:#fee2e2;
+  color:#991b1b;
+}
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <h2>👨‍🏫 Professor</h2>
+
+  <button onclick="showAssignments()">📚 My Assignments</button>
+  <button onclick="showSubmissions()">📥 Submissions</button>
+  <button onclick="createAssignment()">➕ Create Assignment</button>
+  <button onclick="logout()">🚪 Logout</button>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <div class="topbar">
+    <h3>Professor Dashboard</h3>
+    <input type="text" id="search" placeholder="Search..." onkeyup="searchSubmissions()">
+  </div>
+
+  <div class="content" id="content"></div>
+
+</div>
+
+<script>
+let assignments = JSON.parse(localStorage.getItem("assignments")) || [];
+let submissions = JSON.parse(localStorage.getItem("submissions")) || [];
+
+/* ================= ASSIGNMENTS ================= */
+function showAssignments() {
+  let html = "<h2>My Assignments</h2>";
+
+  assignments.forEach((a,i) => {
+
+    let open = new Date(a.deadline) > new Date();
+    let status = open ? "open" : "closed";
+    let text = open ? "Open" : "Closed";
+
+    html += `
+      <div class="card">
+        <h3>${a.title}</h3>
+        <p>${a.description}</p>
+        <p>📅 Deadline: ${a.deadline}</p>
+
+        <span class="badge ${status}">${text}</span>
+
+        <br><br>
+        <button class="btn" onclick="deleteAssignment(${i})">Delete</button>
+      </div>
+    `;
+  });
+
+  document.getElementById("content").innerHTML = html;
+}
+
+/* CREATE ASSIGNMENT */
+function createAssignment() {
+  let title = prompt("Title:");
+  let desc = prompt("Description:");
+  let deadline = prompt("Deadline:");
+
+  assignments.push({title, description:desc, deadline});
+
+  localStorage.setItem("assignments", JSON.stringify(assignments));
+
+  alert("Assignment created ✅");
+
+  showAssignments();
+}
+
+/* DELETE */
+function deleteAssignment(i){
+  assignments.splice(i,1);
+  localStorage.setItem("assignments", JSON.stringify(assignments));
+  showAssignments();
+}
+
+/* ================= SUBMISSIONS ================= */
+function showSubmissions() {
+  let html = "<h2>Student Submissions</h2>";
+
+  submissions.forEach((s,i) => {
+
+    html += `
+      <div class="card">
+        <h3>${s.title}</h3>
+        <p>📁 File: ${s.file}</p>
+        <p>📅 Date: ${s.date}</p>
+
+        <p>⭐ Grade: ${s.grade || "Not graded"}</p>
+
+        <button class="btn grade-btn" onclick="grade(${i})">Grade</button>
+        <button class="btn download" onclick="downloadFile()">Download</button>
+      </div>
+    `;
+  });
+
+  document.getElementById("content").innerHTML = html;
+}
+
+/* GRADE */
+function grade(i){
+  let mark = prompt("Enter grade:");
+  let comment = prompt("Comment:");
+
+  submissions[i].grade = mark + " - " + comment;
+
+  localStorage.setItem("submissions", JSON.stringify(submissions));
+
+  showSubmissions();
+}
+
+/* DOWNLOAD (SIMULIM) */
+function downloadFile(){
+  alert("File download started (simulation) 📥");
+}
+
+/* SEARCH */
+function searchSubmissions(){
+  let value = document.getElementById("search").value.toLowerCase();
+
+  let filtered = submissions.filter(s =>
+    s.title.toLowerCase().includes(value)
+  );
+
+  let html = "";
+
+  filtered.forEach((s,i) => {
+    html += `
+      <div class="card">
+        <h3>${s.title}</h3>
+        <p>${s.file}</p>
+      </div>
+    `;
+  });
+
+  document.getElementById("content").innerHTML = html;
+}
+
+/* LOGOUT */
+function logout(){
+  localStorage.clear();
+  window.location.href="index.html";
+}
+
+/* DEFAULT */
+showAssignments();
+</script>
+
+</body>
+</html>

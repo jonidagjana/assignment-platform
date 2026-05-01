@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Professor Dashboard - Stats</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Arial;
+}
+
+body{
+  display:flex;
+  height:100vh;
+  background:#f3f4f6;
+}
+
+/* SIDEBAR */
+.sidebar{
+  width:240px;
+  background:#111827;
+  color:white;
+  padding:20px;
+}
+
+.sidebar h2{
+  margin-bottom:20px;
+}
+
+.sidebar button{
+  width:100%;
+  padding:10px;
+  margin:8px 0;
+  background:#1f2937;
+  border:none;
+  color:white;
+  border-radius:6px;
+  cursor:pointer;
+}
+
+.sidebar button:hover{
+  background:#374151;
+}
+
+/* MAIN */
+.main{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+}
+
+/* TOP */
+.topbar{
+  background:white;
+  padding:15px;
+  border-bottom:1px solid #e5e7eb;
+}
+
+/* CONTENT */
+.content{
+  padding:20px;
+}
+
+/* STATS CARDS */
+.stats{
+  display:flex;
+  gap:15px;
+  flex-wrap:wrap;
+}
+
+.stat-card{
+  background:white;
+  padding:20px;
+  border-radius:10px;
+  flex:1;
+  min-width:150px;
+  box-shadow:0 5px 15px rgba(0,0,0,0.05);
+}
+
+.stat-card h3{
+  font-size:14px;
+  color:gray;
+}
+
+.stat-card h1{
+  margin-top:10px;
+}
+
+/* CHART */
+.chart-box{
+  background:white;
+  padding:20px;
+  margin-top:20px;
+  border-radius:10px;
+  box-shadow:0 5px 15px rgba(0,0,0,0.05);
+}
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <h2>📊 Professor</h2>
+
+  <button onclick="loadStats()">📈 Dashboard</button>
+  <button onclick="logout()">🚪 Logout</button>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <div class="topbar">
+    <h3>Statistics Dashboard</h3>
+  </div>
+
+  <div class="content">
+
+    <!-- STATS -->
+    <div class="stats">
+
+      <div class="stat-card">
+        <h3>Total Assignments</h3>
+        <h1 id="totalA">0</h1>
+      </div>
+
+      <div class="stat-card">
+        <h3>Submissions</h3>
+        <h1 id="submitted">0</h1>
+      </div>
+
+      <div class="stat-card">
+        <h3>Pending</h3>
+        <h1 id="pending">0</h1>
+      </div>
+
+    </div>
+
+    <!-- CHART -->
+    <div class="chart-box">
+      <canvas id="myChart"></canvas>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+
+function loadStats(){
+
+  let assignments = JSON.parse(localStorage.getItem("assignments")) || [];
+  let submissions = JSON.parse(localStorage.getItem("submissions")) || [];
+
+  let total = assignments.length;
+  let submitted = submissions.length;
+  let pending = Math.max(total - submitted, 0);
+
+  document.getElementById("totalA").innerText = total;
+  document.getElementById("submitted").innerText = submitted;
+  document.getElementById("pending").innerText = pending;
+
+  /* CHART */
+  const ctx = document.getElementById('myChart');
+
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['Assignments', 'Submitted', 'Pending'],
+      datasets: [{
+        label: 'Statistics',
+        data: [total, submitted, pending],
+        backgroundColor: [
+          '#4f46e5',
+          '#10b981',
+          '#ef4444'
+        ]
+      }]
+    },
+    options: {
+      responsive:true,
+      plugins:{
+        legend:{display:false}
+      }
+    }
+  });
+}
+
+/* LOGOUT */
+function logout(){
+  localStorage.clear();
+  window.location.href="index.html";
+}
+
+/* INIT */
+loadStats();
+
+</script>
+
+</body>
+</html>
